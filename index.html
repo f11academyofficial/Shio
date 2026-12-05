@@ -107,7 +107,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted)}
 <body>
 <main>
   <h1>Cek shio, zodiak, dan elemen</h1>
-  <p class="lead">Isi tanggal lahir, hasilnya langsung muncul. Ada juga tab Kecocokan untuk membandingkan dua tanggal lahir. Semua dihitung di browser kamu, tidak ada data yang dikirim ke mana pun.</p>
+  <p class="lead">Isi tanggal lahir, hasilnya langsung muncul. Ada juga tab Kecocokan untuk membandingkan dua tanggal lahir, lengkap dengan kelebihan, kekurangan, tantangan, saran praktis, dan gambaran tahun berjalan sampai beberapa tahun ke depan. Semua dihitung di browser kamu, tidak ada data yang dikirim ke mana pun.</p>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab1" aria-selected="true">Satu orang</button>
@@ -173,6 +173,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted)}
       </div>
       <div id="rows"></div>
       <p class="note" id="note2" hidden></p>
+      <section class="deep" id="deep2" aria-labelledby="deepH2" style="margin-top:16px"></section>
       <section class="refl" aria-labelledby="reflH2">
         <h2 id="reflH2">Refleksi</h2>
         <p>Skor ini hanya gambaran dari tradisi shio, zodiak, dan lima elemen, bukan penentu nasib hubungan. Kualitas hubungan lebih banyak ditentukan oleh komunikasi dan usaha kedua pihak.</p>
@@ -405,6 +406,190 @@ var ZOD=[
     d.appendChild(mk("p","tx",r[1])); return d;
   }
 
+  /* ===== Analisa lebih dalam untuk tab Kecocokan ===== */
+  function shioType(a,b){
+    if(a===b) return "sama";
+    if((a+b)%12===1) return "liuhe";
+    if(a%4===b%4) return "sanhe";
+    if(Math.abs(a-b)===6) return "chong";
+    if((a+b)%12===7) return "hai";
+    return "netral";
+  }
+  function elemType(a,b){
+    if(a===b) return {t:"sama"};
+    if(GEN[a]===b) return {t:"gen",f:a,to:b};
+    if(GEN[b]===a) return {t:"gen",f:b,to:a};
+    return OVR[a]===b?{t:"ovr",f:a,to:b}:{t:"ovr",f:b,to:a};
+  }
+  function zodType(za,zb){
+    var ea=za[2],eb=zb[2];
+    if(za===zb) return "sama";
+    if(ea===eb) return "satu";
+    if(pair(ea,eb,"Api","Udara")) return "apiudara";
+    if(pair(ea,eb,"Tanah","Air")) return "tanahair";
+    if(pair(ea,eb,"Api","Air")) return "apiair";
+    if(pair(ea,eb,"Udara","Tanah")) return "udaratanah";
+    if(pair(ea,eb,"Api","Tanah")) return "apitanah";
+    return "udaraair";
+  }
+  // [kelebihan, kekurangan, tantangan, saran]
+  var KS={
+    sama:["Nilai dan kebiasaan hidup mirip, jadi mudah merasa dimengerti tanpa banyak penjelasan.","Kelemahan yang sama muncul bersamaan sehingga tidak ada yang otomatis mengimbangi.","Saling membenarkan kebiasaan yang sebenarnya perlu diubah.","Sepakati peran \u201cpengingat\u201d secara bergantian untuk hal yang sama-sama sulit, misalnya keuangan atau menunda-nunda."],
+    liuhe:["Saling melengkapi dan mudah merasa nyaman; yang satu cenderung mengisi kekurangan yang lain.","Karena sudah nyaman, hal kecil mudah dianggap remeh dan perbedaan jarang dibahas sejak awal.","Menjaga agar kenyamanan tidak berubah menjadi rutinitas yang hambar.","Jadwalkan waktu berdua dengan hal baru (tempat atau aktivitas baru) setidaknya sebulan sekali."],
+    sanhe:["Visi dan ritme hidup searah, sehingga mudah menyusun rencana dan bekerja sama.","Ambisi yang searah bisa membuat keduanya terlalu sibuk mengejar target.","Menyisihkan ruang untuk hubungan di tengah kesibukan dan target bersama.","Tetapkan satu waktu tetap tiap pekan tanpa urusan kerja atau target, hanya untuk ngobrol santai."],
+    chong:["Sudut pandang yang berbeda bisa saling menyeimbangkan bila keduanya mau belajar dari perbedaan.","Gaya dan prioritas bisa bertolak belakang sehingga sering terasa tidak sejalan.","Perbedaan cara mengambil keputusan, mengatur waktu, dan mengelola emosi.","Dengarkan sampai selesai, ulangi dengan kata-katamu sendiri apa yang dimaksud pasangan, baru menanggapi. Putuskan hal besar saat sama-sama tenang."],
+    hai:["Sama-sama peka terhadap perasaan satu sama lain.","Salah paham kecil mudah menumpuk bila tidak dibicarakan.","Prasangka dan perasaan yang disimpan terlalu lama.","Biasakan \u201ccek rasa\u201d singkat tiap pekan: satu hal yang membuat nyaman dan satu hal yang mengganjal, disampaikan tanpa menyalahkan."],
+    netral:["Tidak ada pola bawaan yang menekan, jadi hubungan dibentuk oleh kepribadian masing-masing.","Tidak ada \u201cjaminan\u201d kecocokan dari shio, sehingga kesamaan perlu dibangun sendiri.","Menemukan ritme bersama dari awal.","Mulai dari kesepakatan kecil: kebiasaan harian, pembagian tugas, dan cara saling berkabar."]
+  };
+  function KE(e,nA,nB,A){
+    var who=function(el){return A.el===el?nA:nB;};
+    if(e.t==="sama") return ["Karakter dasar serupa sehingga terasa selaras dan saling memahami.","Kelemahan elemen yang sama sama-sama menonjol.","Mudah terjebak pola yang sama saat tertekan.","Saat menghadapi masalah, coba cara baru berdua, jangan mengulang cara lama yang sama."];
+    var G=who(e.f),R=who(e.to);
+    if(e.t==="gen") return [G+" cenderung menopang "+R+" (elemen "+e.f+" menghidupi "+e.to+"), sehingga "+R+" mudah berkembang di dekat "+G+".","Peran penopang bisa terus dipegang orang yang sama sampai lelah.","Menjaga keseimbangan antara memberi dan menerima.","Cek tiap bulan siapa yang lebih banyak memberi, bagi ulang tugas, dan beri apresiasi nyata untuk yang menopang."];
+    return ["Perbedaan elemen saling menantang dan mendorong keduanya berkembang.",G+" cenderung terasa dominan atas "+R+" (elemen "+e.f+" menaklukkan "+e.to+").","Tarik-ulur kendali dan salah satu pihak merasa tertekan.","Beri "+R+" ruang menentukan hal-hal tertentu, dan "+G+" berlatih bertanya dulu sebelum memutuskan."];
+  }
+  var KZ={
+    sama:["Cara merasa dan bereaksi mirip.","Sifat sulit yang sama muncul bersamaan.","Tidak ada yang menjadi penyeimbang saat emosi naik.","Sepakati \u201cjeda\u201d bersama saat emosi naik: menjauh 20 menit, lalu kembali bicara."],
+    satu:["Cara merasa dan bereaksi mirip, jadi mudah nyambung.","Gaya yang sama membuat kelemahan khas kelompok elemen itu saling menguatkan.","Perbedaan tanda tetap ada dan kadang mengejutkan.","Hargai perbedaan kecil; jangan menganggap pasangan \u201cpasti sama\u201d denganmu."],
+    apiudara:["Semangat dan gagasan saling menyalakan sehingga hubungan terasa hidup.","Bisa terlalu menggebu dan kurang membumi pada hal praktis.","Menuntaskan rencana, bukan hanya memulainya.","Ubah satu ide bersama menjadi rencana tertulis lengkap dengan tenggat dan pembagian tugas."],
+    tanahair:["Stabil dan penuh kepedulian; rasa aman mudah terbangun.","Cenderung menghindari perubahan dan terlalu nyaman.","Keluar dari zona nyaman bersama.","Coba satu hal baru tiap bulan, mulai dari yang kecil dan murah."],
+    apiair:["Intensitas bertemu kelembutan; bisa saling menghangatkan dan melembutkan.","Intensitas dan perasaan mudah bentrok.","Reaksi cepat satu pihak bertemu kepekaan pihak lain.","Yang cepat bereaksi menunda bicara beberapa menit; yang peka menyampaikan perasaan dengan kalimat \u201caku merasa\u2026\u201d."],
+    udaratanah:["Kebebasan berpikir bertemu kepastian sehingga bisa saling menyeimbangkan.","Yang satu butuh ruang, yang lain butuh kepastian.","Menemukan titik tengah antara fleksibilitas dan rutinitas.","Sepakati hal yang harus pasti (jadwal, uang) dan hal yang boleh fleksibel (akhir pekan, hobi)."],
+    apitanah:["Semangat bertemu kepraktisan; saling melengkapi bila dihargai.","Yang satu terasa tergesa, yang lain terasa lambat.","Perbedaan kecepatan dalam mengambil keputusan.","Tentukan tenggat keputusan bersama agar tidak ada yang merasa ditunggu atau didesak."],
+    udaraair:["Pikiran bertemu perasaan; sudut pandang saling memperkaya.","Yang satu logis, yang lain emosional, sehingga terasa \u201cberbeda bahasa\u201d.","Saling menerjemahkan maksud.","Sebelum menanggapi, tanyakan: \u201ckamu butuh solusi atau butuh didengar?\u201d"]
+  };
+  var STXT={
+    sama:"Tahun shio sendiri: dalam tradisi dianggap penuh perubahan dan waktu untuk berbenah, jadi perlu lebih tenang dan tidak tergesa.",
+    liuhe:"Tahun mendukung: dukungan dan peluang kerja sama lebih terasa.",
+    sanhe:"Tahun cukup mendukung: ritme searah dengan tahun, mudah mendapat dukungan.",
+    chong:"Tahun berseberangan: dalam tradisi dikaitkan dengan gejolak dan perubahan mendadak; perkuat persiapan dan tahan keputusan besar yang tergesa.",
+    hai:"Perlu kewaspadaan ringan: salah paham mudah muncul, jadi perbanyak klarifikasi.",
+    netral:"Tahun netral: tidak ada pengaruh khusus, hasil lebih bergantung pada usaha."
+  };
+  var ETXT={
+    selaras:"Elemen tahun sama dengan elemenmu: terasa selaras, tetapi sifat elemen itu juga makin menonjol.",
+    menghidupi:"Elemen tahun menghidupi elemenmu: terasa menopang.",
+    terkuras:"Elemenmu menghidupi elemen tahun: banyak energi keluar, jaga stamina dan waktu istirahat.",
+    menekan:"Elemen tahun menaklukkan elemenmu: terasa lebih menekan, atur ritme dan jangan memaksakan diri.",
+    menguasai:"Elemenmu menaklukkan elemen tahun: terasa lebih leluasa, tetapi jangan memaksa kehendak."
+  };
+  var SHT=["kecerdikan dan awal siklus baru","kerja keras dan ketekunan","keberanian dan perubahan besar","ketenangan dan diplomasi","ambisi dan peluang besar","strategi dan kebijaksanaan","gerak cepat, semangat, dan kebebasan","kelembutan, kreativitas, dan kebersamaan","inovasi dan kelincahan","ketelitian, disiplin, dan penataan","kesetiaan, keadilan, dan kewaspadaan","kemurahan hati dan menikmati hasil"];
+  var ELT={Api:"energi dan percepatan: banyak hal bergerak cepat, tetapi emosi juga mudah naik.",Tanah:"stabilitas dan fondasi: waktu yang baik untuk merapikan dan memperkuat yang sudah ada.",Logam:"ketegasan dan evaluasi: waktu menata aturan, keuangan, dan prioritas.",Air:"kelenturan dan komunikasi: situasi cair, jadi mudah terbawa arus bila tak punya tujuan jelas.",Kayu:"pertumbuhan dan perluasan: banyak ide dan peluang baru, jaga agar tidak tersebar."};
+
+  function personYear(P,ty){
+    var ysi=((ty-4)%12+12)%12, dg=ty%10;
+    var yel=dg<2?"Logam":dg<4?"Air":dg<6?"Kayu":dg<8?"Api":"Tanah";
+    var st=shioType(P.si,ysi);
+    var ss={liuhe:2,sanhe:1,netral:0,hai:-1,sama:-1,chong:-2}[st], et, es;
+    if(yel===P.el){et="selaras";es=0;}
+    else if(GEN[yel]===P.el){et="menghidupi";es=1;}
+    else if(GEN[P.el]===yel){et="terkuras";es=-0.5;}
+    else if(OVR[yel]===P.el){et="menekan";es=-1;}
+    else {et="menguasai";es=0.5;}
+    var sc=ss+es;
+    return {ysi:ysi,yel:yel,st:st,et:et,lv:sc>=1?1:sc<=-1?-1:0};
+  }
+  function lvName(l){return l>0?"mendukung":l<0?"menantang":"netral";}
+  function coupleYear(nA,nB,a,b){
+    var s=a+b;
+    if(a>0&&b>0) return ["Tahun yang baik untuk melangkah berdua.","Terlalu optimis dan memaksakan banyak rencana sekaligus.","Manfaatkan untuk target bersama yang tertunda (tabungan, rumah, usaha, pernikahan), tetapi tuliskan prioritas dan batasannya."];
+    if(a<0&&b<0) return ["Tahun uji ketahanan hubungan: tekanan datang di waktu yang hampir bersamaan.","Keduanya sama-sama lelah dan mudah sensitif, sehingga hal kecil bisa membesar.","Tunda keputusan besar yang tidak mendesak, siapkan dana darurat, perbanyak istirahat, dan jaga komunikasi singkat tetapi rutin. Cari dukungan orang tepercaya bila perlu."];
+    if((a>0&&b<0)||(a<0&&b>0)){
+      var up=a>0?nA:nB, dn=a>0?nB:nA;
+      return ["Beban tahun ini tidak seimbang: "+up+" terasa lebih lancar, "+dn+" lebih tertekan.","Perbedaan situasi bisa membuat "+dn+" merasa kurang dipahami.",up+" berperan menopang: ambil alih beberapa tugas dan dengarkan tanpa buru-buru memberi solusi. "+dn+" berani meminta bantuan secara jelas."];
+    }
+    if(s>0){var u=a>0?nA:nB; return ["Tahun yang cenderung ringan, terutama bagi "+u+".","Kenyamanan membuat rencana mudah tertunda.","Manfaatkan momentum dengan satu target bersama yang jelas dan tenggat realistis."];}
+    if(s<0){var d=a<0?nA:nB, o=a<0?nB:nA; return ["Tahun ini lebih berat bagi "+d+".",d+" mudah terkuras dan lebih sensitif.",o+" bisa menjadi penyeimbang: tanyakan kabar secara rutin dan bagi beban tugas rumah atau pekerjaan."];}
+    return ["Tahun yang stabil: kualitas hubungan lebih ditentukan kebiasaan sehari-hari.","Rutinitas bisa membuat saling kurang memperhatikan.","Pertahankan kebiasaan baik dan tambahkan satu kegiatan bersama yang baru."];
+  }
+  var IMLEK={2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8],2036:[1,28],2037:[2,15],2038:[2,4]};
+  function imlekSH(y){
+    if(IMLEK[y]) return new Date(y,IMLEK[y][0]-1,IMLEK[y][1],12);
+    try{
+      var f1=new Intl.DateTimeFormat("en-u-ca-chinese",{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric"});
+      var f2=new Intl.DateTimeFormat("en-u-ca-gregory",{timeZone:"Asia/Shanghai",year:"numeric",month:"numeric",day:"numeric"});
+      var t=Date.UTC(y,0,19,4);
+      for(var i=0;i<36;i++,t+=864e5){
+        var p=f1.formatToParts(new Date(t)), mo,da;
+        p.forEach(function(x){if(x.type==="month")mo=x.value; if(x.type==="day")da=x.value;});
+        if(mo==="1"&&da==="1"){
+          var g={}; f2.formatToParts(new Date(t)).forEach(function(x){g[x.type]=+x.value;});
+          return new Date(g.year,g.month-1,g.day,12);
+        }
+      }
+    }catch(e){}
+    return tanggalImlek(y);
+  }
+  function pBlock(box,title,list){
+    var b=mk("div","blk"); b.appendChild(mk("h3","",title));
+    list.forEach(function(x){var p=mk("p",""); p.appendChild(mk("b","",x[0]+": ")); p.appendChild(document.createTextNode(x[1])); b.appendChild(p);});
+    box.appendChild(b); return b;
+  }
+  function deepPair(A,B,nA,nB,rs,re,rz,total){
+    var box=$("deep2"); box.textContent="";
+    box.appendChild(mk("h2","","Analisa lebih dalam pasangan"));
+    var ar=[["shio",rs[0]],["elemen tahun lahir",re[0]],["zodiak",rz[0]]].sort(function(x,y){return y[1]-x[1];});
+    box.appendChild(mk("p","sint","Skor "+total+"/100 ("+lab(total)+"). Dasar kecocokan terkuat ada pada "+ar[0][0]+", sedangkan yang paling perlu dirawat ada pada "+ar[2][0]+". Di bawah ini kelebihan, kekurangan, tantangan, dan saran praktis untuk kalian, lalu gambaran tahun berjalan sampai beberapa tahun ke depan."));
+
+    var ov=total>=80?"Ritme alami kalian searah. Cocok sebagai pasangan hidup, mitra usaha, maupun sahabat dekat, asalkan kenyamanan tidak membuat lupa merawat hubungan.":
+      total>=70?"Dasarnya baik. Tidak perlu usaha berlebihan untuk saling nyambung, cukup konsisten merawat komunikasi.":
+      total>=60?"Cukup serasi. Ada area yang mengalir dan ada yang butuh penyesuaian; kuncinya saling memahami kebiasaan masing-masing.":
+      total>=50?"Perlu penyesuaian secara sadar. Perbedaan cukup terasa, tetapi bisa menjadi pelengkap bila dibicarakan terbuka.":
+      "Menantang, tetapi bukan berarti tidak bisa. Hubungan akan menuntut kesabaran, kesepakatan yang jelas, dan komunikasi rutin.";
+    pBlock(box,"Kecocokan",[["Gambaran umum",ov],["Shio",lab(rs[0])+" ("+rs[0]+"/100)"],["Elemen tahun lahir",lab(re[0])+" ("+re[0]+"/100)"],["Zodiak",lab(rz[0])+" ("+rz[0]+"/100)"]]);
+
+    var ks=KS[shioType(A.si,B.si)], ke=KE(elemType(A.el,B.el),nA,nB,A), kz=KZ[zodType(A.z,B.z)];
+    ["Kelebihan","Kekurangan","Tantangan","Saran praktis"].forEach(function(t,i){
+      pBlock(box,t,[["Shio",ks[i]],["Elemen",ke[i]],["Zodiak",kz[i]]]);
+    });
+
+    // Tahun berjalan dan seterusnya
+    var now=new Date(), y0=tahunImlek(now.getFullYear(),now.getMonth()+1,now.getDate()).y;
+    box.appendChild(mk("h2","","Tahun berjalan dan seterusnya"));
+    box.appendChild(mk("p","sint","Dihitung dari tahun Imlek yang sedang berjalan, lalu tiga tahun berikutnya. Tahun Imlek berganti pada Imlek, bukan 1 Januari. Gambaran ini mengikuti tradisi shio dan lima elemen, bukan ramalan."));
+    var first=null;
+    for(var k=0;k<4;k++){
+      var y=y0+k, a=personYear(A,y), b=personYear(B,y);
+      var t1=imlekSH(y), t2=imlekSH(y+1), rng="";
+      if(t1&&t2){var e=new Date(t2); e.setDate(e.getDate()-1); rng=" ("+fmt(t1)+" \u2013 "+fmt(e)+")";}
+      var blk=mk("div","blk");
+      blk.appendChild(mk("h3","","Tahun "+SHIO[a.ysi][0]+" "+a.yel+" \u00b7 Imlek "+y+rng+(k===0?" \u00b7 tahun berjalan":"")));
+      var p=mk("p",""); p.appendChild(mk("b","","Tema tahun: ")); p.appendChild(document.createTextNode(SHT[a.ysi].charAt(0).toUpperCase()+SHT[a.ysi].slice(1)+"; elemen "+a.yel+" membawa "+ELT[a.yel])); blk.appendChild(p);
+      [[nA,A,a],[nB,B,b]].forEach(function(x){
+        var q=mk("p",""); q.appendChild(mk("b","",x[0]+" ("+lvName(x[2].lv)+"): ")); q.appendChild(document.createTextNode(STXT[x[2].st]+" "+ETXT[x[2].et])); blk.appendChild(q);
+      });
+      var cy=coupleYear(nA,nB,a.lv,b.lv);
+      [["Gambaran berdua",cy[0]],["Tantangan",cy[1]],["Saran praktis",cy[2]]].forEach(function(x){
+        var q=mk("p",""); q.appendChild(mk("b","",x[0]+": ")); q.appendChild(document.createTextNode(x[1])); blk.appendChild(q);
+      });
+      box.appendChild(blk);
+      if(k===0) first="Tahun "+SHIO[a.ysi][0]+" "+a.yel+" (Imlek "+y+"): "+nA+" "+lvName(a.lv)+", "+nB+" "+lvName(b.lv);
+    }
+
+    // Peta 12 tahun
+    var both=[],hard=[],mine={A:[],B:[]},chA=[],chB=[];
+    for(var j=0;j<12;j++){
+      var yy=y0+j, pa=personYear(A,yy), pb=personYear(B,yy), lb=yy+" ("+SHIO[pa.ysi][0]+")";
+      if(pa.lv>0&&pb.lv>0) both.push(lb);
+      if(pa.lv<0&&pb.lv<0) hard.push(lb);
+      if(pa.st==="sama") mine.A.push(lb);
+      if(pb.st==="sama") mine.B.push(lb);
+      if(pa.st==="chong") chA.push(lb);
+      if(pb.st==="chong") chB.push(lb);
+    }
+    var none=function(l){return l.length?l.join(", "):"tidak ada dalam 12 tahun ini";};
+    pBlock(box,"Peta 12 tahun ke depan (Imlek "+y0+"\u2013"+(y0+11)+")",[
+      ["Tahun paling mendukung untuk berdua",none(both)],
+      ["Tahun yang menguji berdua",none(hard)],
+      ["Tahun shio "+nA,none(mine.A)],
+      ["Tahun shio "+nB,none(mine.B)],
+      ["Tahun berseberangan bagi "+nA,none(chA)],
+      ["Tahun berseberangan bagi "+nB,none(chB)]
+    ]);
+    box.appendChild(mk("p","note","Pola shio berulang tiap 12 tahun, jadi peta ini akan bergeser maju mengikuti tahun berjalan setiap kali halaman dibuka. Tahun yang menguji bukan vonis: itu tanda untuk lebih banyak berkomunikasi, menyiapkan cadangan, dan menunda keputusan besar yang tidak mendesak."));
+    return first;
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b,i,all){
     b.addEventListener("click",function(){
       Array.prototype.forEach.call(all,function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
@@ -442,6 +627,7 @@ var ZOD=[
       nA+": "+A.shio[1]+" "+A.shio[0]+", "+A.z[1]+" "+A.z[0]+", elemen "+A.el,
       nB+": "+B.shio[1]+" "+B.shio[0]+", "+B.z[1]+" "+B.z[0]+", elemen "+B.el,
       "Shio "+lab(rs[0])+" ("+rs[0]+"), elemen "+lab(re[0])+" ("+re[0]+"), zodiak "+lab(rz[0])+" ("+rz[0]+")"]};
+    var ys=deepPair(A,B,nA,nB,rs,re,rz,total); if(ys) SUM[2].lines.push(ys);
     $("out2").hidden=false;
   });
 
